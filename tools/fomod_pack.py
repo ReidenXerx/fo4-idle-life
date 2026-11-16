@@ -151,7 +151,7 @@ def main():
     (fomod / 'info.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <fomod>
   <Name>{esc(NAME)}</Name>
-  <Author>Dudu'sButt</Author>
+  <Author>DuduPhudu</Author>
   <Version>{esc(version)}</Version>
   <Website>https://github.com/ReidenXerx/fo4-idle-life</Website>
   <Description>The game's idle spots put to full use: people get new places to spend their time, each kind where it belongs.</Description>
