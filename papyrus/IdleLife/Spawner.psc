@@ -248,6 +248,8 @@ Actor[] _dwUser
 Float[] _dwSince
 Int _lastSeen = -1
 Bool _toldInUse = False
+ObjectReference[] _paOff     ; furniture spots switched off because someone in power armor is near (1.4.1)
+Actor[] _paWatched           ; power armor wearers whose OnSit we hear
 
 Event OnQuestInit()
 	Begin()
@@ -291,6 +293,10 @@ Function Begin()
 	_dwSpot = new ObjectReference[0]
 	_dwUser = new Actor[0]
 	_dwSince = new Float[0]
+	If !_paOff
+		_paOff = new ObjectReference[0]
+	EndIf
+	_paWatched = new Actor[0]   ; remote registrations survive in the save; re-adding one is harmless
 	_drawCell = None   ; draw again on the first scan after a load
 	ResetChats()
 	ResetMoments()
@@ -375,6 +381,7 @@ Event OnTimer(Int aiTimerID)
 		Return
 	EndIf
 	Prune(player, Enabled.GetValueInt() == 0)
+	GuardPowerArmor(player)
 	If Enabled.GetValueInt() == 1 && !player.IsInCombat()
 		If Arrived(player)
 			Draw(player)
@@ -1340,6 +1347,87 @@ Function Prune(Actor akPlayer, Bool abAll)
 	EndWhile
 EndFunction
 
+; ---- power armor (1.4.1) ------------------------------------------------------------------------
+; Someone in power armor on a human furniture spot plays its animation inside the suit: helmet and plates fly off
+; and float round him for ~20 s (alasdairn 11-19, a settler in PA at a Sanctuary wall). Vanilla furniture carries no
+; condition that could stop it (one FURN in Fallout4.esm has any), so it is done here: our furniture spots within
+; PA_NEAR of a wearer are switched off (disabling a spot also stands up whoever is on it) and come back when every
+; wearer is PA_FAR away; a wearer's OnSit on one of ours switches it off at once, between two scans.
+Float Property PA_NEAR = 450.0 AutoReadOnly
+Float Property PA_FAR = 700.0 AutoReadOnly
+
+Function GuardPowerArmor(Actor akPlayer)
+	If _spots.Length == 0 && _paOff.Length == 0
+		Return
+	EndIf
+	Actor[] wearers = new Actor[0]
+	Actor[] people = People(akPlayer)
+	Int i = 0
+	While i < people.Length
+		If people[i].IsInPowerArmor()
+			wearers.Add(people[i])
+			If _paWatched.Find(people[i]) < 0 && _paWatched.Length < 64
+				_paWatched.Add(people[i])
+				RegisterForRemoteEvent(people[i], "OnSit")
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+	; spots switched off before: gone (pruned), or every wearer far now -> back on
+	i = _paOff.Length - 1
+	While i >= 0
+		ObjectReference spot = _paOff[i]
+		If !spot || _spots.Find(spot) < 0
+			_paOff.Remove(i, 1)
+		ElseIf NearestWearer(spot, wearers) > PA_FAR
+			spot.Enable(False)
+			_paOff.Remove(i, 1)
+		EndIf
+		i -= 1
+	EndWhile
+	If wearers.Length == 0
+		Return
+	EndIf
+	i = 0
+	While i < _spots.Length
+		ObjectReference spot = _spots[i]
+		If spot && (spot.GetBaseObject() as Furniture) && _paOff.Find(spot) < 0 && NearestWearer(spot, wearers) <= PA_NEAR
+			SpotOffForArmor(spot, None)
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+Float Function NearestWearer(ObjectReference akSpot, Actor[] akWearers)
+	Float best = 1000000.0
+	Int i = 0
+	While i < akWearers.Length
+		Float d = akSpot.GetDistance(akWearers[i])
+		If d < best
+			best = d
+		EndIf
+		i += 1
+	EndWhile
+	Return best
+EndFunction
+
+Function SpotOffForArmor(ObjectReference akSpot, Actor akWho)
+	If _paOff.Find(akSpot) >= 0
+		Return
+	EndIf
+	akSpot.Disable(False)
+	_paOff.Add(akSpot)
+	If akWho
+		Debug.Trace("Idle Life: " + akWho + " in power armor sat on spot " + akSpot + " - switched off until the suit is gone", 0)
+	EndIf
+EndFunction
+
+Event Actor.OnSit(Actor akSender, ObjectReference akFurniture)
+	If akFurniture && _spots && _spots.Find(akFurniture) >= 0 && akSender.IsInPowerArmor()
+		SpotOffForArmor(akFurniture, akSender)
+	EndIf
+EndEvent
+
 ; ---- the MCM Testing page (buttons that play out in the world wait until the menu closes) --------
 
 ; Testing page: a chat between the two standing nearest each other near the player, right away.
@@ -1646,7 +1734,7 @@ Bool Function Busy(Actor akWho)
 	If !akWho || !akWho.Is3DLoaded()
 		Return True
 	EndIf
-	Return akWho.IsDead() || akWho.IsInCombat() || akWho.IsInScene() || akWho.GetDialogueTarget() || akWho.IsInDialogueWithPlayer() || akWho.GetFurnitureReference() || akWho.IsPlayerTeammate() || InAAF(akWho) || Following(akWho) || (_moWho && akWho == _moWho)
+	Return akWho.IsDead() || akWho.IsInCombat() || akWho.IsInScene() || akWho.GetDialogueTarget() || akWho.IsInDialogueWithPlayer() || akWho.GetFurnitureReference() || akWho.IsInPowerArmor() || akWho.IsPlayerTeammate() || InAAF(akWho) || Following(akWho) || (_moWho && akWho == _moWho)
 EndFunction
 
 ; Following the player for Overture (Ivy Rev 28: settlers asked to follow kept chatting). InAAF looks the form up.
@@ -2249,6 +2337,8 @@ String Function MomentWhyBusy(Actor akWho)
 		Return "talking to " + akWho.GetDialogueTarget()
 	ElseIf akWho.GetFurnitureReference()
 		Return "in furniture " + akWho.GetFurnitureReference()
+	ElseIf akWho.IsInPowerArmor()
+		Return "in power armor"   ; a human idle inside the suit throws its pieces off (alasdairn 11-19)
 	ElseIf akWho.IsDoingFavor()
 		Return "doing a favor"
 	ElseIf InAAF(akWho)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 (2026-11-20)
+
+- Fixed: people in power armor no longer take spots, chats or Funtime moments; their suit used to come apart and float around them.
+
 ## 1.4.0 (2026-11-12)
 
 - With Funtime For Settlers 2 installed, someone standing about now and then does one of its animations: a workout, dancing by a radio, a sway after dark, boxing and taunts among raiders. Companions too.
