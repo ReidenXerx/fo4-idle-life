@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2 (2026-11-22)
+
+- Fixed: someone who becomes your companion while sitting at an Idle Life spot now stands up and follows you.
+
 ## 1.4.1 (2026-11-20)
 
 - Fixed: people in power armor no longer take spots, chats or Funtime moments; their suit used to come apart and float around them.

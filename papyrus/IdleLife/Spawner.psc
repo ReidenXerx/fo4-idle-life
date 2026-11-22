@@ -250,6 +250,7 @@ Int _lastSeen = -1
 Bool _toldInUse = False
 ObjectReference[] _paOff     ; furniture spots switched off because someone in power armor is near (1.4.1)
 Actor[] _paWatched           ; power armor wearers whose OnSit we hear
+Actor[] _mateFreed           ; 1.4.2: teammates already stood up from one of our spots (once per teammate spell)
 
 Event OnQuestInit()
 	Begin()
@@ -297,6 +298,7 @@ Function Begin()
 		_paOff = new ObjectReference[0]
 	EndIf
 	_paWatched = new Actor[0]   ; remote registrations survive in the save; re-adding one is harmless
+	_mateFreed = new Actor[0]
 	_drawCell = None   ; draw again on the first scan after a load
 	ResetChats()
 	ResetMoments()
@@ -1364,6 +1366,7 @@ Function GuardPowerArmor(Actor akPlayer)
 	Actor[] people = People(akPlayer)
 	Int i = 0
 	While i < people.Length
+		FreeTeammate(people[i])
 		If people[i].IsInPowerArmor()
 			wearers.Add(people[i])
 			If _paWatched.Find(people[i]) < 0 && _paWatched.Length < 64
@@ -1396,6 +1399,37 @@ Function GuardPowerArmor(Actor akPlayer)
 		EndIf
 		i += 1
 	EndWhile
+EndFunction
+
+; 1.4.2: someone who becomes the player's teammate while on one of our spots stayed seated (resetai/evp did not free
+; her; Fo4-mcp 11-22 with a new companion). Busy() only keeps teammates from STARTING spots. Switch that spot off once
+; (it stands them up and comes back next scan); once per teammate spell, so a companion told to wait is not pulled
+; up again and again.
+Function FreeTeammate(Actor akWho)
+	If !_mateFreed
+		_mateFreed = new Actor[0]
+	EndIf
+	Int at = _mateFreed.Find(akWho)
+	If !akWho.IsPlayerTeammate()
+		If at >= 0
+			_mateFreed.Remove(at, 1)
+		EndIf
+		Return
+	EndIf
+	If at >= 0
+		Return
+	EndIf
+	ObjectReference f = akWho.GetFurnitureReference()
+	If f && _spots.Find(f) >= 0
+		If _mateFreed.Length < 64
+			_mateFreed.Add(akWho)
+		EndIf
+		If _paOff.Find(f) < 0
+			f.Disable(False)
+			_paOff.Add(f)
+		EndIf
+		Debug.Trace("Idle Life: teammate " + akWho + " was on spot " + f + " - stood up", 0)
+	EndIf
 EndFunction
 
 Float Function NearestWearer(ObjectReference akSpot, Actor[] akWearers)
