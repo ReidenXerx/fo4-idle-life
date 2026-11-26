@@ -3,6 +3,7 @@
 ## 1.4.3 (2026-11-26)
 
 - Fixed: the game could freeze while Idle Life read the walkable ground nearby (seen in the Nucleus, Far Harbor).
+- Fixed: Contraptions armor-rack mannequins no longer count as people (they turned to face each other as if chatting).
 
 ## 1.4.2 (2026-11-22)
 

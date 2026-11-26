@@ -462,11 +462,17 @@ Actor[] Function People(Actor akPlayer)
 	Return out
 EndFunction
 
+; Contraptions' armor-rack mannequins are actors whose race (DLC05ArmorRackRace) carries ActorTypeHuman: without
+; this they counted as people, took spots and were turned to face each other for chats (7AMATOR7, 1.4.3).
 Function AddPeople(Actor[] akOut, ObjectReference[] akRefs, Actor akPlayer)
+	Race rack = None
+	If Game.IsPluginInstalled("DLCworkshop02.esm")
+		rack = Game.GetFormFromFile(0x000008AB, "DLCworkshop02.esm") as Race
+	EndIf
 	Int i = 0
 	While i < akRefs.Length && akOut.Length < 30
 		Actor a = akRefs[i] as Actor
-		If a && a != akPlayer && a.Is3DLoaded() && !a.IsDead() && !a.IsInCombat() && !a.IsHostileToActor(akPlayer) && akOut.Find(a) < 0
+		If a && a != akPlayer && a.Is3DLoaded() && !a.IsDead() && !a.IsInCombat() && !a.IsHostileToActor(akPlayer) && akOut.Find(a) < 0 && (!rack || a.GetRace() != rack)
 			akOut.Add(a)
 		EndIf
 		i += 1
