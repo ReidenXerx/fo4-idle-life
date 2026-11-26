@@ -110,6 +110,21 @@ namespace IL::Spots
 			return cells;
 		}
 
+		// A real navmesh triangle: finite corners inside the game's world and at most a few cells wide. The largest in
+		// the Nucleus is ~1,100 units; 16,384 (4 exterior cells) leaves every real one in.
+		[[nodiscard]] bool SaneTriangle(const RE::NiPoint3& a_a, const RE::NiPoint3& a_b, const RE::NiPoint3& a_c) noexcept
+		{
+			constexpr float kWorld = 4.0e6f, kSpan = 16384.0f;
+			for (const auto* p : { &a_a, &a_b, &a_c }) {
+				if (!std::isfinite(p->x) || !std::isfinite(p->y) || !std::isfinite(p->z) || std::fabs(p->x) > kWorld ||
+					std::fabs(p->y) > kWorld || std::fabs(p->z) > kWorld) {
+					return false;
+				}
+			}
+			return std::max({ a_a.x, a_b.x, a_c.x }) - std::min({ a_a.x, a_b.x, a_c.x }) <= kSpan &&
+			       std::max({ a_a.y, a_b.y, a_c.y }) - std::min({ a_a.y, a_b.y, a_c.y }) <= kSpan;
+		}
+
 		// Every triangle of every navmesh in these cells, with its neighbour links and flags. ALL of them, as before
 		// 1.1.1: reading 20-32k triangles is cheap; what stuttered was asking all of them every question (a tester,
 		// 2026-10-04), and the grids below answer from the few nearby. A cut by distance would be a guess -- a long
@@ -134,6 +149,7 @@ namespace IL::Spots
 					a_why = "a cell's navmesh list did not read as expected";
 					return {};
 				}
+				std::uint32_t odd = 0;
 				for (std::uint32_t i = 0; i < count; ++i) {
 					auto*       mesh = static_cast<RE::NavMesh*>(meshes[i]);
 					const auto& verts = mesh->vertices;
@@ -141,9 +157,18 @@ namespace IL::Spots
 						if (t.vertices[0] >= verts.size() || t.vertices[1] >= verts.size() || t.vertices[2] >= verts.size()) {
 							continue;
 						}
-						tris.push_back(Tri{ verts[t.vertices[0]].location, verts[t.vertices[1]].location, verts[t.vertices[2]].location,
-							{ t.triangles[0], t.triangles[1], t.triangles[2] }, t.triangleFlags });
+						const auto& a = verts[t.vertices[0]].location;
+						const auto& b = verts[t.vertices[1]].location;
+						const auto& c = verts[t.vertices[2]].location;
+						if (!SaneTriangle(a, b, c)) {
+							++odd;   // a corner far away or unreadable (a broken or half-loaded navmesh)
+							continue;
+						}
+						tris.push_back(Tri{ a, b, c, { t.triangles[0], t.triangles[1], t.triangles[2] }, t.triangleFlags });
 					}
+				}
+				if (odd > 0) {
+					logger::info("navmesh: {} odd triangles left out in cell {:08X} (a corner far away or unreadable)", odd, cell->GetFormID());
 				}
 			}
 			if (tris.empty() && a_why.empty()) {
@@ -165,11 +190,22 @@ namespace IL::Spots
 				_cell(a_cell)
 			{}
 
+			// An item spanning more than kMaxSpan buckets per side is left out: one triangle with a corner far away (a
+			// half-streamed or broken navmesh) once looped here for minutes and froze the game (Nucleus, 1.4.2).
+			static constexpr std::int64_t kMaxSpan = 64;
+
 			void Add(std::uint32_t a_index, float a_x0, float a_y0, float a_x1, float a_y1)
 			{
-				for (auto ix = Key(a_x0); ix <= Key(a_x1); ++ix) {
-					for (auto iy = Key(a_y0); iy <= Key(a_y1); ++iy) {
-						_buckets[Pack(ix, iy)].push_back(a_index);
+				if (!std::isfinite(a_x0) || !std::isfinite(a_y0) || !std::isfinite(a_x1) || !std::isfinite(a_y1)) {
+					return;
+				}
+				const std::int64_t x0 = Key(a_x0), x1 = Key(a_x1), y0 = Key(a_y0), y1 = Key(a_y1);
+				if (x1 < x0 || y1 < y0 || x1 - x0 > kMaxSpan || y1 - y0 > kMaxSpan) {
+					return;
+				}
+				for (auto ix = x0; ix <= x1; ++ix) {
+					for (auto iy = y0; iy <= y1; ++iy) {
+						_buckets[Pack(static_cast<std::int32_t>(ix), static_cast<std::int32_t>(iy))].push_back(a_index);
 					}
 				}
 			}
@@ -181,7 +217,14 @@ namespace IL::Spots
 			}
 
 		private:
-			[[nodiscard]] std::int32_t Key(float a_v) const noexcept { return static_cast<std::int32_t>(std::floor(a_v / _cell)); }
+			[[nodiscard]] std::int32_t Key(float a_v) const noexcept
+			{
+				const float k = std::floor(a_v / _cell);   // clamped: a float past int range converts to garbage
+				if (std::isnan(k)) {
+					return 0;
+				}
+				return k < -1.0e9f ? -1000000000 : k > 1.0e9f ? 1000000000 : static_cast<std::int32_t>(k);
+			}
 			[[nodiscard]] static std::int64_t Pack(std::int32_t a_x, std::int32_t a_y) noexcept
 			{
 				return (static_cast<std::int64_t>(a_x) << 32) | static_cast<std::uint32_t>(a_y);

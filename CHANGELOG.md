@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3 (2026-11-26)
+
+- Fixed: the game could freeze while Idle Life read the walkable ground nearby (seen in the Nucleus, Far Harbor).
+
 ## 1.4.2 (2026-11-22)
 
 - Fixed: someone who becomes your companion while sitting at an Idle Life spot now stands up and follows you.
