@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.4 (2026-12-03)
+
+- Fixed: Idle Life could take quest characters in the prologue (the Vault-Tec Rep never rang the doorbell). It now waits until you are out of Vault 111, and leaves alone anyone a quest is steering, anywhere in the game.
+
 ## 1.4.3 (2026-11-26)
 
 - Fixed: the game could freeze while Idle Life read the walkable ground nearby (seen in the Nucleus, Far Harbor).

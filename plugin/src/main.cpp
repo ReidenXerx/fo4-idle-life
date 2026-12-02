@@ -87,6 +87,40 @@ namespace
 		return std::vector<RE::TESForm*>(names.size(), nullptr);
 	}
 
+	// 1.4.4 (basileus8742, 12-02): the quests steering this person right now - the owner quest of the package they run,
+	// and every quest holding them in an alias that gives them packages. Idle Life's own quests are left out. Papyrus
+	// keeps its hands off anyone a story quest steers (the MQ101 Vault-Tec Rep never rang the doorbell after a moment).
+	// Read only: the alias array is read under its own lock, nothing is added or removed.
+	bool Ours(const RE::TESQuest* a_quest)
+	{
+		const auto* file = a_quest ? a_quest->GetFile(0) : nullptr;
+		return file && _stricmp(file->filename, "IdleLife.esp") == 0;
+	}
+
+	std::vector<RE::TESQuest*> Papyrus_SteeringQuests(std::monostate, RE::Actor* a_who, RE::TESPackage* a_package)
+	{
+		std::vector<RE::TESQuest*> out;
+		auto add = [&](RE::TESQuest* a_quest) {
+			if (a_quest && !Ours(a_quest) && std::find(out.begin(), out.end(), a_quest) == out.end()) {
+				out.push_back(a_quest);
+			}
+		};
+		if (a_package) {
+			add(a_package->ownerQuest);
+		}
+		if (a_who && a_who->extraList) {
+			if (auto* aliases = a_who->extraList->GetByType<RE::ExtraAliasInstanceArray>()) {
+				RE::BSAutoReadLock lock{ aliases->aliasArrayLock };
+				for (const auto& entry : aliases->aliasArray) {
+					if (entry.instancedPackages && !entry.instancedPackages->empty()) {
+						add(entry.quest);
+					}
+				}
+			}
+		}
+		return out;
+	}
+
 	bool Papyrus_Ready(std::monostate)
 	{
 		return IL::Spots::Ready();
@@ -111,6 +145,7 @@ namespace
 		a_vm->BindNativeMethod(kScript, "AdoptListed"sv, Papyrus_AdoptListed, std::nullopt, false);
 		a_vm->BindNativeMethod(kScript, "Bounds"sv, Papyrus_Bounds, std::nullopt, false);
 		a_vm->BindNativeMethod(kScript, "IdlesNamed"sv, Papyrus_IdlesNamed, std::nullopt, false);
+		a_vm->BindNativeMethod(kScript, "SteeringQuests"sv, Papyrus_SteeringQuests, std::nullopt, false);
 		logger::info("papyrus functions registered on {}", kScript);
 		return true;
 	}

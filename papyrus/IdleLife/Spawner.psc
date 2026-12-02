@@ -367,6 +367,10 @@ Event OnTimer(Int aiTimerID)
 		Return
 	EndIf
 	Actor player = Game.GetPlayer()
+	If !PrologueOver(player)
+		StartTimer(ScanSeconds, SCAN_TIMER)   ; 1.4.4: nothing at all before the player is out of Vault 111
+		Return
+	EndIf
 	If Talking(player)
 		; Mid-conversation nothing near changes: a deleted or new spot sends whoever stands on one off to
 		; another, the one the player talks to too (alasdairn 10-19: Supervisor White floated off mid-talk
@@ -1774,7 +1778,7 @@ Bool Function Busy(Actor akWho)
 	If !akWho || !akWho.Is3DLoaded()
 		Return True
 	EndIf
-	Return akWho.IsDead() || akWho.IsInCombat() || akWho.IsInScene() || akWho.GetDialogueTarget() || akWho.IsInDialogueWithPlayer() || akWho.GetFurnitureReference() || akWho.IsInPowerArmor() || akWho.IsPlayerTeammate() || InAAF(akWho) || Following(akWho) || (_moWho && akWho == _moWho)
+	Return akWho.IsDead() || akWho.IsInCombat() || akWho.IsInScene() || akWho.GetDialogueTarget() || akWho.IsInDialogueWithPlayer() || akWho.GetFurnitureReference() || akWho.IsInPowerArmor() || akWho.IsPlayerTeammate() || InAAF(akWho) || Following(akWho) || (_moWho && akWho == _moWho) || StorySteered(akWho)
 EndFunction
 
 ; Following the player for Overture (Ivy Rev 28: settlers asked to follow kept chatting). InAAF looks the form up.
@@ -2385,8 +2389,61 @@ String Function MomentWhyBusy(Actor akWho)
 		Return "in AAF"
 	ElseIf akWho == _chA || akWho == _chB
 		Return "in a chat"
+	ElseIf StorySteered(akWho)
+		Return "a quest steers them"
 	EndIf
 	Return ""
+EndFunction
+
+; ---- story quests come first (1.4.4, basileus8742 12-02: a moment on the MQ101 Vault-Tec Rep left him standing at the
+; door - no doorbell, no dialogue, the main quest blocked) ------------------------------------------------------------
+
+Bool _prologueOver = False
+
+; Idle Life waits for the player to be out of Vault 111: the pre-war prologue and the vault are all story. Latched once
+; open. A start that skips the prologue (MQ101 not running) opens it at once.
+Bool Function PrologueOver(Actor akPlayer)
+	If _prologueOver
+		Return True
+	EndIf
+	Quest mq101 = Game.GetFormFromFile(0x01ED86, "Fallout4.esm") as Quest
+	Quest mq102 = Game.GetFormFromFile(0x01CC2A, "Fallout4.esm") as Quest
+	Location vault = Game.GetFormFromFile(0x01F3FE, "Fallout4.esm") as Location
+	If vault && akPlayer.IsInLocation(vault)
+		Return False
+	EndIf
+	If mq101 && mq101.IsRunning() && !(mq102 && (mq102.IsRunning() || mq102.IsCompleted()))
+		Return False
+	EndIf
+	_prologueOver = True
+	Debug.Trace("Idle Life: the prologue is over - Idle Life starts", 0)
+	Return True
+EndFunction
+
+; Someone a quest is steering right now: the package they run belongs to a running quest, or a running quest holds them in
+; an alias that gives them packages (quest NPCs waiting for the player at a meeting point). Workshop life and the
+; companion system are no story: settlers and companions stay welcome.
+Bool Function StorySteered(Actor akWho)
+	If F4SE.GetPluginVersion("IdleLife") <= 0 || IdleLife:Navmesh.Version() < 600
+		Return False
+	EndIf
+	Quest[] qs = IdleLife:Navmesh.SteeringQuests(akWho, akWho.GetCurrentPackage())
+	If !qs || qs.Length == 0
+		Return False
+	EndIf
+	Quest workshops = Game.GetFormFromFile(0x02058E, "Fallout4.esm") as Quest   ; WorkshopParent
+	Quest followers = Game.GetFormFromFile(0x0289E4, "Fallout4.esm") as Quest   ; Followers
+	Int i = 0
+	While i < qs.Length
+		If qs[i] && qs[i] != workshops && qs[i] != followers && qs[i].IsRunning()
+			If DetailedLog.GetValueInt() == 1
+				Debug.Trace("Idle Life: " + akWho + " left alone - " + qs[i] + " steers them", 0)
+			EndIf
+			Return True
+		EndIf
+		i += 1
+	EndWhile
+	Return False
 EndFunction
 
 Bool Function MomentOff()

@@ -35,3 +35,9 @@ Float[] Function Bounds(Form akBase) Global Native
 
 ; Idles of one plugin by EditorID: one per name, in order, None where that plugin has none of that name.
 Form[] Function IdlesNamed(String asPlugin, String[] asNames) Global Native
+
+; ---- plugin 0.6.0 (Version() >= 600)
+
+; The quests steering this person now: the owner quest of akPackage (pass their GetCurrentPackage()) and every quest
+; holding them in an alias that gives them packages. Idle Life's own quests are left out.
+Quest[] Function SteeringQuests(Actor akWho, Package akPackage) Global Native
