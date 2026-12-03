@@ -1,0 +1,152 @@
+{
+  "mod": "IdleLife",
+  "name": "Idle Life - NPCs Use the World Around Them",
+  "version": "1.4.4",
+  "author": "DuduPhudu",
+  "nexus": 109616,
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "text": [
+        "# Idle Life",
+        "Near you, people get places to spend their time: warming their hands at fires, a coffee at a counter, leaning on real walls, sitting round a campfire. The spots are added while the game runs and are gone when you leave.",
+        "",
+        "## What it adds",
+        "- **Spots where they belong**: each kind of place gets its own poses, see [[spots]]",
+        "- **Chats**: two people stop and talk with their hands, see [[chats]]",
+        "- **Funtime moments**: with Funtime For Settlers 2 installed, someone plays one of its animations, see [[funtime]]",
+        "- **Walls and open ground**: read from the walkable ground around you, see [[walls]]",
+        "- **Other mods' objects**: fire barrels, counters, benches and workbenches count too, see [[compat]]",
+        "",
+        "## Start here",
+        "- [[howitworks]]: how many spots, how long people stay",
+        "- [[settings]]: every option in MCM",
+        "- [[compat]]: what you need and what it works with"
+      ]
+    },
+    {
+      "id": "howitworks",
+      "title": "How it works",
+      "text": [
+        "# Nothing to press",
+        "Idle Life has no keys. Walk around and watch.",
+        "",
+        "# People",
+        "- People near you who are standing about walk to a spot, stay a minute or so, then move on by themselves.",
+        "- The number of spots follows the people near you: 1.5 for each person, at least 3, at most 40. A crowded place gets a mix, a lone settler still gets a smoke and a sit.",
+        "- Spots are recounted every 30 seconds.",
+        "- At night, fires and radios draw more people.",
+        "",
+        "# Clean",
+        "- Spots exist only around you and are deleted as you leave.",
+        "- The same place keeps its spots for the day. With the daily change on, it looks a little different the next day.",
+        "- People in power armor never take spots.",
+        "- Quest characters, and anyone a quest is steering, are left alone. Nothing happens before you are out of Vault 111."
+      ]
+    },
+    {
+      "id": "spots",
+      "title": "Every kind of spot",
+      "text": [
+        "# Placed the way the game places them",
+        "Distances are measured from the game's own spots: hands warmed 69 units from the fire, campfire sitters 131 out, and a lean with the back to the rail.",
+        "",
+        "# The kinds",
+        "- Fires and burning barrels: warming hands, a smoke",
+        "- Campfires: sitting in a circle",
+        "- Counters and tables: a coffee or noodles, or bent over a map",
+        "- Benches: two people standing about",
+        "- Railings and fences: leaning back, or hands on the rail looking out",
+        "- Workbenches: hammers, wrenches and welding; power armor checks, chems, clipboards",
+        "- Playing radios: dancing",
+        "- Pool tables and TVs, and gates with someone on guard",
+        "- Crops and hedges: hoeing and weeding, and Mr Handy gardening and trimming",
+        "- Boxes and crates: rummaging",
+        "- Dogs: sniffing about",
+        "",
+        "# Next to the people",
+        "Where nothing else is, spots suit the person: raiders with Jet and knives, settlers with clipboards and brooms, townsfolk with newspapers and their Pip-Boy. Children sit on the ground.",
+        "",
+        "Every kind has its own switch, see [[settings]]."
+      ]
+    },
+    {
+      "id": "walls",
+      "title": "Walls and open ground",
+      "text": [
+        "# Real walls",
+        "A small F4SE plugin reads the ground the game walks on. Its border edges are walls: people lean on them, read a paper, or in settlements paint or weld them. A drop beyond an edge is left out, so nobody leans over a cliff.",
+        "",
+        "# Open ground",
+        "Flat ground far from every edge gets a sitting circle, or someone sweeping, doing push-ups, praying or keeping a lookout.",
+        "",
+        "It works anywhere, other mods' places included. Without F4SE these two kinds are off and Idle Life says so in game."
+      ]
+    },
+    {
+      "id": "chats",
+      "title": "Chats",
+      "text": [
+        "# Talking with their hands",
+        "Two locals standing about turn face to face and talk with their hands for half a minute or so: nods, head shakes, pointing, a laugh. No words.",
+        "- If they stand apart, one walks over first.",
+        "- Sometimes it is a person and a dog.",
+        "- With Funtime For Settlers 2 installed, chats use its talking gestures too.",
+        "",
+        "Switch them off with Chatting in [[settings]]."
+      ]
+    },
+    {
+      "id": "funtime",
+      "title": "Funtime moments",
+      "text": [
+        "# With Funtime For Settlers 2",
+        "Now and then one person standing about plays one of Funtime's animations for half a minute or so, held where they stand:",
+        "- A workout on a settlement morning",
+        "- Dancing by a playing radio",
+        "- A sway after dark",
+        "- Boxing and taunts among raiders",
+        "- A prayer, or just looking around",
+        "",
+        "Companions take part too, while you stand still. Funtime's furniture is not used.",
+        "",
+        "Without Funtime nothing changes. Switch moments off with Funtime moments in [[settings]]."
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "mcm": true,
+      "text": [
+        "Everything is in MCM > Idle Life. It covers:",
+        "- One switch for the whole mod",
+        "- Spots per person (default 1.5) and the most spots at once (default 40)",
+        "- Change a little every day",
+        "- A switch for every kind of spot, for chats and for Funtime moments",
+        "",
+        "The Testing page spawns a few harmless settlers, starts a chat or a Funtime moment, draws the spots again, shows a status, and turns on a detailed log for bug reports.",
+        "",
+        "Every option, with the values you have set now:"
+      ]
+    },
+    {
+      "id": "compat",
+      "title": "Compatibility",
+      "text": [
+        "# You need",
+        "- F4SE",
+        "- Runtime Database, for the navmesh plugin. With F4SE but without it the game stops at launch with an error box naming IdleLife.dll.",
+        "- Mod Configuration Menu for the settings. Without it they keep their defaults.",
+        "- Fallout 4 1.10.163, Next-Gen or the Anniversary Edition.",
+        "",
+        "# Works with",
+        "- Other mods' fire barrels, counters, benches and workbenches that use a vanilla model are found by themselves.",
+        "- Objects with new models go in a small list in Data/F4SE/Plugins/IdleLife, with a how-to inside.",
+        "- Funtime For Settlers 2, see [[funtime]].",
+        "",
+        "Install with Vortex or Mod Organizer 2. Installing by hand is not supported."
+      ]
+    }
+  ]
+}

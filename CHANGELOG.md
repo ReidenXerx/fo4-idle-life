@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.5 (2026-12-03)
+
+- Added: an in-game manual for Wiki Framework (press F1 with Wiki Framework installed).
+
 ## 1.4.4 (2026-12-03)
 
 - Fixed: Idle Life could take quest characters in the prologue (the Vault-Tec Rep never rang the doorbell). It now waits until you are out of Vault 111, and leaves alone anyone a quest is steering, anywhere in the game.
