@@ -2427,6 +2427,9 @@ Bool Function StorySteered(Actor akWho)
 	If F4SE.GetPluginVersion("IdleLife") <= 0 || IdleLife:Navmesh.Version() < 600
 		Return False
 	EndIf
+	If akWho.IsPlayerTeammate() || Following(akWho)
+		Return False   ; companions keep their moments (1.4.4 test: Nuka-World's DLC04MasterQuest steers every companion)
+	EndIf
 	Quest[] qs = IdleLife:Navmesh.SteeringQuests(akWho, akWho.GetCurrentPackage())
 	If !qs || qs.Length == 0
 		Return False
