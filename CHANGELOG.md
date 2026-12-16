@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.6 (2026-12-16)
+
+- Fixed: on a New Game the screen could stay black on the loading icon until you pressed E. Idle Life's setup notes (MCM or Runtime Database missing) now show once you are out of Vault 111.
+
 ## 1.4.5 (2026-12-03)
 
 - Added: an in-game manual for Wiki Framework (press F1 with Wiki Framework installed).

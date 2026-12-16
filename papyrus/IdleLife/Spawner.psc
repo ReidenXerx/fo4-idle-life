@@ -371,6 +371,12 @@ Event OnTimer(Int aiTimerID)
 		StartTimer(ScanSeconds, SCAN_TIMER)   ; 1.4.4: nothing at all before the player is out of Vault 111
 		Return
 	EndIf
+	If _setupNews != ""
+		; 1.4.6: a setup box raised at New Game sat invisible on the loading screen until E (Morphite88)
+		String news = _setupNews
+		_setupNews = ""
+		Debug.MessageBox(news)
+	EndIf
 	If Talking(player)
 		; Mid-conversation nothing near changes: a deleted or new spot sends whoever stands on one off to
 		; another, the one the player talks to too (alasdairn 10-19: Supervisor White floated off mid-talk
@@ -3113,6 +3119,14 @@ EndFunction
 Bool _toldF4SE = False
 Bool _toldNavmesh = False
 Bool _toldMCM = False
+String _setupNews = ""   ; 1.4.6: said on the first scan after the prologue, never during a load (a box there is invisible)
+
+Function TellSetup(String asText)
+	If _setupNews != ""
+		_setupNews += "\n\n"
+	EndIf
+	_setupNews += asText
+EndFunction
 
 Function CheckSetup()
 	_native = False
@@ -3120,7 +3134,7 @@ Function CheckSetup()
 		Debug.Trace("Idle Life: F4SE is not running - spots by walls and in the open are off", 0)
 		If !_toldF4SE
 			_toldF4SE = True
-			Debug.MessageBox("Idle Life needs F4SE (f4se.silverlock.org) for its spots along walls and in the open. Every other kind of spot works.")
+			TellSetup("Idle Life needs F4SE (f4se.silverlock.org) for its spots along walls and in the open. Every other kind of spot works.")
 		EndIf
 		Return
 	EndIf
@@ -3131,7 +3145,7 @@ Function CheckSetup()
 			Debug.Trace("Idle Life: the navmesh plugin is loaded but cannot read the navmesh (Runtime Database?) - walls and the open are off", 0)
 			If !_toldNavmesh
 				_toldNavmesh = True
-				Debug.MessageBox("Idle Life cannot read the navmesh on this game version: Runtime Database (Nexus 108394) is missing or does not know it. Spots along walls and in the open are off; every other kind works.")
+				TellSetup("Idle Life cannot read the navmesh on this game version: Runtime Database (Nexus 108394) is missing or does not know it. Spots along walls and in the open are off; every other kind works.")
 			EndIf
 		EndIf
 	Else
@@ -3140,7 +3154,7 @@ Function CheckSetup()
 	If F4SE.GetPluginVersion("F4MCM") <= 0 && !_toldMCM
 		_toldMCM = True
 		Debug.Trace("Idle Life: MCM is not installed - the settings keep their defaults", 0)
-		Debug.MessageBox("Idle Life: Mod Configuration Menu (MCM, Nexus 21497) is not installed, so its settings keep their defaults. Everything works.")
+		TellSetup("Idle Life: Mod Configuration Menu (MCM, Nexus 21497) is not installed, so its settings keep their defaults. Everything works.")
 	EndIf
 	Debug.Trace("Idle Life: navmesh plugin " + _native, 0)
 EndFunction
