@@ -474,15 +474,19 @@ EndFunction
 
 ; Contraptions' armor-rack mannequins are actors whose race (DLC05ArmorRackRace) carries ActorTypeHuman: without
 ; this they counted as people, took spots and were turned to face each other for chats (7AMATOR7, 1.4.3).
+; Other mods' mannequins built on the same armor rack (Mannequins 2.0: own races, same ArmorRackScript) carry
+; DLC05ArmorRackKeyword, as the vanilla racks do: that keyword leaves them out too (supergrunt, 1.4.7).
 Function AddPeople(Actor[] akOut, ObjectReference[] akRefs, Actor akPlayer)
 	Race rack = None
+	Keyword rackKeyword = None
 	If Game.IsPluginInstalled("DLCworkshop02.esm")
 		rack = Game.GetFormFromFile(0x000008AB, "DLCworkshop02.esm") as Race
+		rackKeyword = Game.GetFormFromFile(0x000008B2, "DLCworkshop02.esm") as Keyword
 	EndIf
 	Int i = 0
 	While i < akRefs.Length && akOut.Length < 30
 		Actor a = akRefs[i] as Actor
-		If a && a != akPlayer && a.Is3DLoaded() && !a.IsDead() && !a.IsInCombat() && !a.IsHostileToActor(akPlayer) && akOut.Find(a) < 0 && (!rack || a.GetRace() != rack)
+		If a && a != akPlayer && a.Is3DLoaded() && !a.IsDead() && !a.IsInCombat() && !a.IsHostileToActor(akPlayer) && akOut.Find(a) < 0 && (!rack || a.GetRace() != rack) && (!rackKeyword || !a.HasKeyword(rackKeyword))
 			akOut.Add(a)
 		EndIf
 		i += 1

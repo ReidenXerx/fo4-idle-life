@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.7 (2026-12-20)
+
+- Fixed: mannequins from other mods built on the Contraptions armor rack (Mannequins 2.0) no longer count as people.
+
 ## 1.4.6 (2026-12-16)
 
 - Fixed: on a New Game the screen could stay black on the loading icon until you pressed E. Idle Life's setup notes (MCM or Runtime Database missing) now show once you are out of Vault 111.
